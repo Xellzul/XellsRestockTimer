@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>XellsRestockTimer</RootNamespace>
+    <AssemblyName>XellsRestockTimer</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>..\..\1.6\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+  </PropertyGroup>
+
+  <!-- Personal overrides (e.g. RimWorldDir) go in a gitignored Local.props -->
+  <Import Project="Local.props" Condition="Exists('Local.props')" />
+
+  <PropertyGroup>
+    <RimWorldDir Condition="'$(RimWorldDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\RimWorld</RimWorldDir>
+    <ModDeployDir>$(RimWorldDir)\Mods\XellsRestockTimer</ModDeployDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.*" />
+    <PackageReference Include="Lib.Harmony" Version="2.*" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Deploy only what the game needs (never Source/ or .git) after every build -->
+  <Target Name="DeployToRimWorld" AfterTargets="Build" Condition="Exists('$(RimWorldDir)')">
+    <ItemGroup>
+      <AboutFiles Include="$(MSBuildProjectDirectory)\..\..\About\**\*" />
+      <VersionedFiles Include="$(MSBuildProjectDirectory)\..\..\1.6\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AboutFiles)" DestinationFiles="@(AboutFiles->'$(ModDeployDir)\About\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(VersionedFiles)" DestinationFiles="@(VersionedFiles->'$(ModDeployDir)\1.6\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Deployed mod to $(ModDeployDir)" />
+  </Target>
+
+</Project>
