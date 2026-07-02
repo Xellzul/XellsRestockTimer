@@ -67,6 +67,12 @@ namespace XellsRestockTimer
             {
                 return;
             }
+            if (settlement.Tile.LayerDef.isSpace)
+            {
+                // Trading with space settlements happens via other means, not by visiting — restock
+                // countdown/state is meaningless there, so skip the overlay entirely.
+                return;
+            }
             if (!settlement.Faction.CanEverGiveGoodwillRewards)
             {
                 return;
