@@ -55,6 +55,12 @@ namespace XellsRestockTimer
         {
             Widgets.DrawTextureRotated(rect, texture, angle, material);
 
+            if (Current.ProgramState != ProgramState.Playing)
+            {
+                // World map is also used for starting-site selection before a game exists —
+                // no colony to visit yet, so a restock overlay there is meaningless.
+                return;
+            }
             if (!(worldObject is Settlement settlement))
             {
                 return;
